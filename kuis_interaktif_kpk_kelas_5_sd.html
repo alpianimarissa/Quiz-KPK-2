@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif KPK Kelas 5 SD - 30 Soal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#2563EB',
+                            indigo: '#4F46E5',
+                            emerald: '#059669',
+                            rose: '#E11D48',
+                            amber: '#D97706'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8FAFC;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-list-check text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Kuis Interaktif KPK (30 Soal)</h1>
+                    <p class="text-xs text-indigo-600 font-semibold">Matematika Kelas 5 SD</p>
+                </div>
+            </div>
+
+            <!-- Header Quick Stats & Controls -->
+            <div class="flex items-center gap-4">
+                <!-- Score Counter -->
+                <div class="bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-500 text-sm"></i>
+                    <div class="text-xs font-semibold text-slate-600">
+                        Skor: <span id="header-score" class="font-extrabold text-indigo-700 text-sm">0 / 100</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="hidden sm:flex flex-col w-32">
+                    <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-1">
+                        <span>Terjawab</span>
+                        <span id="header-progress-text">0/30</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                        <div id="header-progress-bar" class="bg-emerald-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <!-- Reset Button -->
+                <button onclick="openResetModal()" class="px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-xl transition flex items-center gap-1.5" title="Mulai ulang kuis dari awal">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden sm:inline">Reset Kuis</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-grow w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT/MAIN SIDE: Question Card & Navigation -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- Question Card -->
+                <div id="question-card" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm relative overflow-hidden transition-all">
+                    <!-- Category & Status Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span id="q-number-badge" class="bg-indigo-600 text-white font-bold text-xs px-3 py-1 rounded-xl">
+                                Soal 1 dari 30
+                            </span>
+                            <span id="q-category-badge" class="bg-indigo-50 text-indigo-700 border border-indigo-100 font-semibold text-xs px-2.5 py-1 rounded-xl">
+                                Soal Langsung
+                            </span>
+                        </div>
+                        <span id="q-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-slate-100 text-slate-500">
+                            Belum Dijawab
+                        </span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="mb-6">
+                        <h2 id="q-text" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed">
+                            Memuat pertanyaan...
+                        </h2>
+                    </div>
+
+                    <!-- Options List -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Explanation / Rationale Box (Shown after answering) -->
+                    <div id="explanation-box" class="hidden mt-6 p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed transition-all">
+                        <div id="explanation-title" class="font-bold mb-1 flex items-center gap-2"></div>
+                        <div id="explanation-text" class="text-slate-700"></div>
+                    </div>
+
+                    <!-- Question Footer Controls (Prev, Next, Finish) -->
+                    <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <button id="btn-prev" onclick="navigateQuestion(-1)" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-semibold text-xs transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                            <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                            <button id="btn-next" onclick="navigateQuestion(1)" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+                                Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button id="btn-finish" onclick="showFinalResults()" class="hidden px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+                                <i class="fa-solid fa-flag-checkered"></i> Ringkasan Hasil
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT SIDE: Question Navigation Grid & Stats -->
+            <div class="lg:col-span-4 space-y-6">
+
+                <!-- Navigation Drawer Box -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-grip text-indigo-600"></i> Navigasi Soal
+                        </h3>
+                        <span id="nav-answered-count" class="text-xs font-semibold text-slate-500">
+                            0 / 30 Selesai
+                        </span>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-semibold text-center">
+                        <button onclick="setNavFilter('all')" id="filter-all" class="py-1 rounded-lg bg-white text-slate-800 shadow-xs font-bold">Semua</button>
+                        <button onclick="setNavFilter('done')" id="filter-done" class="py-1 rounded-lg text-slate-500 hover:text-slate-800">Dijawab</button>
+                        <button onclick="setNavFilter('undone')" id="filter-undone" class="py-1 rounded-lg text-slate-500 hover:text-slate-800">Belum</button>
+                    </div>
+
+                    <!-- 30 Buttons Grid -->
+                    <div id="nav-grid" class="grid grid-cols-6 gap-2 pt-1 max-h-[300px] overflow-y-auto pr-1">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Legend Indicator -->
+                    <div class="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-[11px] text-slate-500 font-medium">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span> Belum
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Benar
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span> Salah
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Box Autosave -->
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 text-xs text-indigo-900 flex items-start gap-3">
+                    <i class="fa-solid fa-floppy-disk text-indigo-600 text-base mt-0.5"></i>
+                    <div>
+                        <strong class="font-bold text-indigo-950">Penyimpanan Otomatis Aktif</strong>
+                        <p class="mt-0.5 text-slate-600 leading-normal">
+                            Semua jawabanmu tersimpan otomatis di perangkat. Kamu bisa menutup browser atau menyegarkan halaman tanpa takut kehilangan jawaban!
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- FINAL RESULTS MODAL -->
+        <div id="results-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto border border-slate-100">
+                <div class="text-center space-y-2">
+                    <div class="w-16 h-16 bg-gradient-to-tr from-amber-400 to-amber-500 text-white rounded-3xl flex items-center justify-center text-3xl mx-auto shadow-lg shadow-amber-200">
+                        🏆
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900 font-heading">Hasil Kuis KPK Kelas 5 SD</h2>
+                    <p class="text-xs text-slate-500">Berikut ringkasan pencapaian dari 30 soal yang telah kamu kerjakan!</p>
+                </div>
+
+                <!-- Score Big Card -->
+                <div class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-6 text-white text-center shadow-md">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-indigo-200">Nilai Akhir Kamu</div>
+                    <div id="modal-final-score" class="text-5xl font-black font-heading my-1 text-yellow-300">0</div>
+                    <div id="modal-score-sub" class="text-xs text-indigo-100 font-medium">0 dari 30 Soal Dijawab Benar</div>
+                </div>
+
+                <!-- Detailed Breakdown -->
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="text-xs text-slate-500 font-medium">Dijawab</div>
+                        <div id="modal-answered-count" class="text-lg font-bold text-slate-800">0 / 30</div>
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                        <div class="text-xs text-emerald-700 font-medium">Benar</div>
+                        <div id="modal-correct-count" class="text-lg font-bold text-emerald-800">0</div>
+                    </div>
+                    <div class="bg-rose-50 p-3 rounded-xl border border-rose-200">
+                        <div class="text-xs text-rose-700 font-medium">Salah</div>
+                        <div id="modal-wrong-count" class="text-lg font-bold text-rose-800">0</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                    <button onclick="closeResultsModal()" class="w-full sm:w-1/2 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-eye mr-1.5"></i> Periksa Jawaban
+                    </button>
+                    <button onclick="openResetModal()" class="w-full sm:w-1/2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow transition">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i> Coba Kuis Lagi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CUSTOM RESET CONFIRMATION MODAL -->
+        <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 border border-slate-100 text-center">
+                <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-xl mx-auto">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 font-heading">Reset Kuis?</h3>
+                    <p class="text-xs text-slate-600 mt-1">Apakah kamu yakin ingin mengulang kuis dari awal? Semua jawaban yang tersimpan akan dihapus.</p>
+                </div>
+                <div class="flex items-center gap-3 pt-2">
+                    <button onclick="closeResetModal()" class="w-1/2 py-2 px-4 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 transition">
+                        Batal
+                    </button>
+                    <button onclick="executeResetQuiz()" class="w-1/2 py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow transition">
+                        Ya, Reset Kuis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-8">
+        <p>© 2026 Modul Kuis Interaktif KPK Matematika Kelas 5 SD - 30 Soal Terstruktur</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* ----------------------------------------------------
+           1. DATABASE 30 SOAL KPK KELAS 5 SD (BALANCED A, B, C, D)
+        ---------------------------------------------------- */
+        const quizQuestions = [
+            // KATEGORI 1: Bilangan Prima & Faktorisasi Prima (Q1 - Q6)
+            {
+                id: 1,
+                category: "Bilangan Prima",
+                question: "Manakah di antara kelompok angka berikut yang <strong>semuanya merupakan bilangan prima</strong>?",
+                options: [
+                    { text: "1, 2, 3, 4, 5", isCorrect: false, rationale: "Angka 1 bukan bilangan prima, dan angka 4 merupakan bilangan komposit." },
+                    { text: "2, 4, 6, 8, 10", isCorrect: false, rationale: "Angka 4, 6, 8, dan 10 adalah bilangan genap komposit yang habis dibagi 2." },
+                    { text: "2, 3, 5, 7, 11", isCorrect: true, rationale: "Angka 2, 3, 5, 7, dan 11 hanya memiliki tepat dua faktor (1 dan angka itu sendiri), sehingga semuanya merupakan bilangan prima." },
+                    { text: "3, 5, 9, 11, 13", isCorrect: false, rationale: "Angka 9 bukan bilangan prima karena habis dibagi 3." }
+                ]
+            },
+            {
+                id: 2,
+                category: "Faktorisasi Prima",
+                question: "Bentuk <strong>faktorisasi prima</strong> dari bilangan <strong>24</strong> adalah...",
+                options: [
+                    { text: "3 &times; 8", isCorrect: false, rationale: "Angka 8 bukan bilangan prima." },
+                    { text: "2 &times; 3<sup>2</sup>", isCorrect: false, rationale: "2 &times; 3<sup>2</sup> = 18, bukan 24." },
+                    { text: "2<sup>2</sup> &times; 6", isCorrect: false, rationale: "Angka 6 bukan bilangan prima." },
+                    { text: "2<sup>3</sup> &times; 3", isCorrect: true, rationale: "24 &divide; 2 = 12; 12 &divide; 2 = 6; 6 &divide; 2 = 3. Jadi 24 = 2 &times; 2 &times; 2 &times; 3 = 2<sup>3</sup> &times; 3." }
+                ]
+            },
+            {
+                id: 3,
+                category: "Faktorisasi Prima",
+                question: "Faktorisasi prima dari bilangan <strong>36</strong> adalah...",
+                options: [
+                    { text: "2<sup>2</sup> &times; 3<sup>2</sup>", isCorrect: true, rationale: "36 = 4 &times; 9 = (2 &times; 2) &times; (3 &times; 3) = 2<sup>2</sup> &times; 3<sup>2</sup>." },
+                    { text: "4 &times; 9", isCorrect: false, rationale: "Angka 4 dan 9 bukan bilangan prima." },
+                    { text: "2<sup>3</sup> &times; 3", isCorrect: false, rationale: "2<sup>3</sup> &times; 3 = 24, bukan 36." },
+                    { text: "2 &times; 3<sup>3</sup>", isCorrect: false, rationale: "2 &times; 3<sup>3</sup> = 54, bukan 36." }
+                ]
+            },
+            {
+                id: 4,
+                category: "Faktorisasi Prima",
+                question: "Faktorisasi prima dari bilangan <strong>45</strong> adalah...",
+                options: [
+                    { text: "5 &times; 9", isCorrect: false, rationale: "Angka 9 adalah bilangan komposit, bukan bilangan prima." },
+                    { text: "3<sup>2</sup> &times; 5", isCorrect: true, rationale: "45 &divide; 3 = 15; 15 &divide; 3 = 5. Jadi 45 = 3 &times; 3 &times; 5 = 3<sup>2</sup> &times; 5." },
+                    { text: "3 &times; 5<sup>2</sup>", isCorrect: false, rationale: "3 &times; 5<sup>2</sup> = 75, bukan 45." },
+                    { text: "3<sup>3</sup> &times; 5", isCorrect: false, rationale: "3<sup>3</sup> &times; 5 = 135, bukan 45." }
+                ]
+            },
+            {
+                id: 5,
+                category: "Faktorisasi Prima",
+                question: "Bentuk perkalian <strong>2<sup>2</sup> &times; 3 &times; 5</strong> merupakan faktorisasi prima dari bilangan...",
+                options: [
+                    { text: "30", isCorrect: false, rationale: "Faktorisasi prima dari 30 adalah 2 &times; 3 &times; 5." },
+                    { text: "90", isCorrect: false, rationale: "Faktorisasi prima dari 90 adalah 2 &times; 3<sup>2</sup> &times; 5." },
+                    { text: "60", isCorrect: true, rationale: "2<sup>2</sup> &times; 3 &times; 5 = 4 &times; 3 &times; 5 = 12 &times; 5 = 60." },
+                    { text: "120", isCorrect: false, rationale: "Faktorisasi prima dari 120 adalah 2<sup>3</sup> &times; 3 &times; 5." }
+                ]
+            },
+            {
+                id: 6,
+                category: "Pohon Faktor",
+                question: "Pada pohon faktor dari bilangan <strong>50</strong>, langkah pertama diurai menjadi cabang <strong>2</strong> dan <strong>25</strong>. Selanjutnya cabang 25 diurai menjadi...",
+                options: [
+                    { text: "2 dan 10", isCorrect: false, rationale: "2 &times; 10 = 20, bukan 25." },
+                    { text: "3 dan 8", isCorrect: false, rationale: "3 &times; 8 = 24, bukan 25." },
+                    { text: "5 dan 10", isCorrect: false, rationale: "5 &times; 10 = 50, bukan 25." },
+                    { text: "5 dan 5", isCorrect: true, rationale: "25 dibagi bilangan prima 5 menghasilkan 5. Keduanya sudah merupakan bilangan prima (5 &times; 5 = 25)." }
+                ]
+            },
+
+            // KATEGORI 2: Menentukan KPK Soal Langsung (Q7 - Q18)
+            {
+                id: 7,
+                category: "Soal Langsung KPK",
+                question: "Kelipatan Persekutuan Terkecil (KPK) dari <strong>4</strong> dan <strong>6</strong> adalah...",
+                options: [
+                    { text: "12", isCorrect: true, rationale: "Kelipatan 4: 4, 8, 12, 16... | Kelipatan 6: 6, 12, 18... Kelipatan persekutuan terkecilnya adalah 12." },
+                    { text: "24", isCorrect: false, rationale: "24 memang kelipatan persekutuan 4 dan 6, tetapi bukan yang TERKECIL." },
+                    { text: "2", isCorrect: false, rationale: "Angka 2 adalah FPB dari 4 dan 6, bukan KPK." },
+                    { text: "18", isCorrect: false, rationale: "18 bukan kelipatan dari 4." }
+                ]
+            },
+            {
+                id: 8,
+                category: "Soal Langsung KPK",
+                question: "KPK dari bilangan <strong>6</strong> dan <strong>8</strong> adalah...",
+                options: [
+                    { text: "14", isCorrect: false, rationale: "14 bukan kelipatan dari 6 maupun 8." },
+                    { text: "24", isCorrect: true, rationale: "6 = 2 &times; 3, 8 = 2<sup>3</sup>. KPK = 2<sup>3</sup> &times; 3 = 8 &times; 3 = 24." },
+                    { text: "48", isCorrect: false, rationale: "48 adalah kelipatan persekutuan, namun bukan yang terkecil (KPK = 24)." },
+                    { text: "2", isCorrect: false, rationale: "2 adalah FPB dari 6 dan 8." }
+                ]
+            },
+            {
+                id: 9,
+                category: "Soal Langsung KPK",
+                question: "KPK dari <strong>9</strong> dan <strong>12</strong> adalah...",
+                options: [
+                    { text: "18", isCorrect: false, rationale: "18 bukan kelipatan dari 12." },
+                    { text: "108", isCorrect: false, rationale: "108 adalah hasil perkalian 9 &times; 12, bukan KPK terkecil." },
+                    { text: "36", isCorrect: true, rationale: "9 = 3<sup>2</sup>, 12 = 2<sup>2</sup> &times; 3. KPK = 2<sup>2</sup> &times; 3<sup>2</sup> = 4 &times; 9 = 36." },
+                    { text: "3", isCorrect: false, rationale: "3 adalah FPB dari 9 dan 12." }
+                ]
+            },
+            {
+                id: 10,
+                category: "Soal Langsung KPK",
+                question: "KPK dari bilangan <strong>10</strong> dan <strong>15</strong> adalah...",
+                options: [
+                    { text: "50", isCorrect: false, rationale: "50 bukan kelipatan dari 15." },
+                    { text: "150", isCorrect: false, rationale: "150 terlalu besar; kelipatan persekutuan terkecilnya adalah 30." },
+                    { text: "5", isCorrect: false, rationale: "5 adalah FPB dari 10 dan 15." },
+                    { text: "30", isCorrect: true, rationale: "10 = 2 &times; 5, 15 = 3 &times; 5. KPK = 2 &times; 3 &times; 5 = 30." }
+                ]
+            },
+            {
+                id: 11,
+                category: "Soal Langsung KPK",
+                question: "KPK dari <strong>12</strong> dan <strong>18</strong> adalah...",
+                options: [
+                    { text: "36", isCorrect: true, rationale: "12 = 2<sup>2</sup> &times; 3, 18 = 2 &times; 3<sup>2</sup>. KPK = 2<sup>2</sup> &times; 3<sup>2</sup> = 4 &times; 9 = 36." },
+                    { text: "72", isCorrect: false, rationale: "72 adalah kelipatan persekutuan, tetapi bukan yang terkecil." },
+                    { text: "6", isCorrect: false, rationale: "6 adalah FPB dari 12 dan 18." },
+                    { text: "54", isCorrect: false, rationale: "54 bukan kelipatan dari 12." }
+                ]
+            },
+            {
+                id: 12,
+                category: "Soal Langsung KPK",
+                question: "KPK dari bilangan <strong>15</strong> dan <strong>20</strong> adalah...",
+                options: [
+                    { text: "300", isCorrect: false, rationale: "300 adalah hasil perkalian 15 &times; 20, bukan nilai KPK terkecil." },
+                    { text: "60", isCorrect: true, rationale: "15 = 3 &times; 5, 20 = 2<sup>2</sup> &times; 5. KPK = 2<sup>2</sup> &times; 3 &times; 5 = 4 &times; 15 = 60." },
+                    { text: "40", isCorrect: false, rationale: "40 bukan kelipatan dari 15." },
+                    { text: "5", isCorrect: false, rationale: "5 adalah FPB dari 15 dan 20." }
+                ]
+            },
+            {
+                id: 13,
+                category: "Soal Langsung KPK",
+                question: "KPK dari <strong>14</strong> dan <strong>21</strong> adalah...",
+                options: [
+                    { text: "294", isCorrect: false, rationale: "294 adalah perkalian 14 &times; 21, bukan KPK terkecil." },
+                    { text: "7", isCorrect: false, rationale: "7 adalah FPB dari 14 dan 21." },
+                    { text: "42", isCorrect: true, rationale: "14 = 2 &times; 7, 21 = 3 &times; 7. KPK = 2 &times; 3 &times; 7 = 42." },
+                    { text: "84", isCorrect: false, rationale: "84 adalah kelipatan persekutuan, tetapi 42 lebih kecil." }
+                ]
+            },
+            {
+                id: 14,
+                category: "Soal Langsung KPK",
+                question: "KPK dari bilangan <strong>16</strong> dan <strong>24</strong> adalah...",
+                options: [
+                    { text: "96", isCorrect: false, rationale: "96 adalah kelipatan persekutuan, namun 48 lebih kecil." },
+                    { text: "8", isCorrect: false, rationale: "8 adalah FPB dari 16 dan 24." },
+                    { text: "32", isCorrect: false, rationale: "32 bukan kelipatan dari 24." },
+                    { text: "48", isCorrect: true, rationale: "16 = 2<sup>4</sup>, 24 = 2<sup>3</sup> &times; 3. KPK = 2<sup>4</sup> &times; 3 = 16 &times; 3 = 48." }
+                ]
+            },
+            {
+                id: 15,
+                category: "Soal Langsung KPK",
+                question: "KPK dari <strong>20</strong> dan <strong>30</strong> adalah...",
+                options: [
+                    { text: "60", isCorrect: true, rationale: "20 = 2<sup>2</sup> &times; 5, 30 = 2 &times; 3 &times; 5. KPK = 2<sup>2</sup> &times; 3 &times; 5 = 60." },
+                    { text: "120", isCorrect: false, rationale: "120 adalah kelipatan persekutuan, tetapi 60 adalah yang terkecil." },
+                    { text: "10", isCorrect: false, rationale: "10 adalah FPB dari 20 dan 30." },
+                    { text: "50", isCorrect: false, rationale: "50 bukan kelipatan dari 20 maupun 30." }
+                ]
+            },
+            {
+                id: 16,
+                category: "Soal Langsung KPK",
+                question: "KPK dari bilangan <strong>25</strong> dan <strong>35</strong> adalah...",
+                options: [
+                    { text: "875", isCorrect: false, rationale: "875 adalah hasil kali 25 &times; 35, bukan nilai KPK terkecil." },
+                    { text: "175", isCorrect: true, rationale: "25 = 5<sup>2</sup>, 35 = 5 &times; 7. KPK = 5<sup>2</sup> &times; 7 = 25 &times; 7 = 175." },
+                    { text: "5", isCorrect: false, rationale: "5 adalah FPB dari 25 dan 35." },
+                    { text: "105", isCorrect: false, rationale: "105 bukan kelipatan dari 25." }
+                ]
+            },
+            {
+                id: 17,
+                category: "Soal Langsung KPK",
+                question: "Berapakah KPK dari tiga bilangan sekaligus: <strong>3, 4, dan 6</strong>?",
+                options: [
+                    { text: "24", isCorrect: false, rationale: "24 adalah kelipatan bersama, tetapi 12 lebih kecil." },
+                    { text: "72", isCorrect: false, rationale: "72 adalah hasil perkalian 3 &times; 4 &times; 6, bukan KPK." },
+                    { text: "12", isCorrect: true, rationale: "Kelipatan 3: 3, 6, 9, 12... | Kelipatan 4: 4, 8, 12... | Kelipatan 6: 6, 12... KPK ketiga angka adalah 12." },
+                    { text: "18", isCorrect: false, rationale: "18 bukan kelipatan dari 4." }
+                ]
+            },
+            {
+                id: 18,
+                category: "Soal Langsung KPK",
+                question: "Berapakah KPK dari tiga bilangan: <strong>4, 8, dan 12</strong>?",
+                options: [
+                    { text: "48", isCorrect: false, rationale: "48 adalah kelipatan persekutuan, tetapi 24 lebih kecil." },
+                    { text: "4", isCorrect: false, rationale: "4 adalah FPB dari ketiga bilangan tersebut." },
+                    { text: "96", isCorrect: false, rationale: "96 terlalu besar." },
+                    { text: "24", isCorrect: true, rationale: "4 = 2<sup>2</sup>, 8 = 2<sup>3</sup>, 12 = 2<sup>2</sup> &times; 3. Ambil pangkat tertinggi: 2<sup>3</sup> &times; 3 = 24." }
+                ]
+            },
+
+            // KATEGORI 3: Soal Cerita Kontekstual KPK (Q19 - Q30)
+            {
+                id: 19,
+                category: "Soal Cerita KPK",
+                question: "Lampu A menyala setiap <strong>4 detik</strong> sekali, sedangkan Lampu B menyala setiap <strong>6 detik</strong> sekali. Jika kedua lampu menyala bersamaan pada detik ke-0, pada detik ke berapa kedua lampu akan menyala <strong>bersamaan untuk pertama kalinya lagi</strong>?",
+                options: [
+                    { text: "12 detik", isCorrect: true, rationale: "Cari KPK dari 4 dan 6. KPK(4, 6) = 12 detik." },
+                    { text: "24 detik", isCorrect: false, rationale: "Pada detik ke-24 lampu menyala bersamaan untuk kedua kalinya, bukan yang pertama." },
+                    { text: "10 detik", isCorrect: false, rationale: "10 detik bukan kelipatan dari 4 mau pun 6." },
+                    { text: "16 detik", isCorrect: false, rationale: "16 detik bukan kelipatan dari 6." }
+                ]
+            },
+            {
+                id: 20,
+                category: "Soal Cerita KPK",
+                question: "Ani les matematika setiap <strong>3 hari sekali</strong>, sedangkan Budi les setiap <strong>4 hari sekali</strong>. Jika pada tanggal <strong>1 Mei</strong> mereka les bersama, tanggal berapa mereka akan les bersama lagi?",
+                options: [
+                    { text: "7 Mei", isCorrect: false, rationale: "Angka 7 diperoleh dari penjumlahan 3 + 4, bukan mencari KPK." },
+                    { text: "13 Mei", isCorrect: true, rationale: "KPK dari 3 dan 4 adalah 12 hari. Maka 1 Mei + 12 hari = 13 Mei." },
+                    { text: "25 Mei", isCorrect: false, rationale: "25 Mei adalah 24 hari setelahnya (pertemuan kedua berikutnya)." },
+                    { text: "12 Mei", isCorrect: false, rationale: "KPK-nya adalah 12 hari, jika dihitung dari tanggal 1 Mei maka menjadi tanggal 13 Mei." }
+                ]
+            },
+            {
+                id: 21,
+                category: "Soal Cerita KPK",
+                question: "Bus Mawar berangkat setiap <strong>15 menit</strong>, sedangkan Bus Melati berangkat setiap <strong>20 menit</strong>. Berapa menit sekali kedua bus tersebut berangkat secara bersamaan?",
+                options: [
+                    { text: "35 menit", isCorrect: false, rationale: "35 menit hanya hasil penjumlahan 15 + 20." },
+                    { text: "300 menit", isCorrect: false, rationale: "300 menit adalah hasil perkalian 15 &times; 20, bukan KPK terkecil." },
+                    { text: "60 menit", isCorrect: true, rationale: "KPK dari 15 dan 20 adalah 60 menit (atau 1 jam)." },
+                    { text: "45 menit", isCorrect: false, rationale: "45 menit bukan kelipatan dari 20." }
+                ]
+            },
+            {
+                id: 22,
+                category: "Soal Cerita KPK",
+                question: "Pak Doni ronda malam setiap <strong>6 hari sekali</strong> dan Pak Eko ronda setiap <strong>8 hari sekali</strong>. Jika hari ini mereka ronda bersama, berapa hari lagi mereka akan ronda bersama untuk yang kedua kalinya?",
+                options: [
+                    { text: "48 hari", isCorrect: false, rationale: "48 hari adalah pertemuan berikutnya lagi (KPK &times; 2)." },
+                    { text: "14 hari", isCorrect: false, rationale: "14 hari adalah hasil 6 + 8, bukan KPK." },
+                    { text: "16 hari", isCorrect: false, rationale: "16 bukan kelipatan dari 6." },
+                    { text: "24 hari", isCorrect: true, rationale: "Cari KPK dari 6 dan 8. KPK(6, 8) = 24 hari." }
+                ]
+            },
+            {
+                id: 23,
+                category: "Soal Cerita KPK",
+                question: "Siti menyiram tanaman bunga A setiap <strong>2 hari sekali</strong> dan bunga B setiap <strong>5 hari sekali</strong>. Setiap berapa hari sekali Siti menyiram kedua tanaman bunga tersebut secara bersamaan?",
+                options: [
+                    { text: "10 hari sekali", isCorrect: true, rationale: "KPK dari 2 dan 5 adalah 10 hari." },
+                    { text: "7 hari sekali", isCorrect: false, rationale: "7 hari adalah hasil penjumlahan 2 + 5." },
+                    { text: "20 hari sekali", isCorrect: false, rationale: "20 hari adalah kelipatan persekutuan tetapi bukan yang terkecil." },
+                    { text: "15 hari sekali", isCorrect: false, rationale: "15 bukan kelipatan dari 2." }
+                ]
+            },
+            {
+                id: 24,
+                category: "Soal Cerita KPK",
+                question: "Jam weker A berbunyi setiap <strong>20 menit</strong> dan jam weker B berbunyi setiap <strong>30 menit</strong>. Jika kedua jam berbunyi bersamaan pada <strong>pukul 07.00</strong>, pukul berapa kedua jam akan berbunyi bersamaan lagi?",
+                options: [
+                    { text: "Pukul 07.50", isCorrect: false, rationale: "50 menit diperoleh dari 20 + 30, bukan KPK." },
+                    { text: "Pukul 08.00", isCorrect: true, rationale: "KPK dari 20 dan 30 adalah 60 menit (1 jam). Pukul 07.00 + 1 jam = Pukul 08.00." },
+                    { text: "Pukul 09.00", isCorrect: false, rationale: "09.00 adalah 2 jam setelahnya." },
+                    { text: "Pukul 08.30", isCorrect: false, rationale: "8.30 adalah 90 menit setelahnya." }
+                ]
+            },
+            {
+                id: 25,
+                category: "Soal Cerita KPK",
+                question: "Ayah latihan berenang setiap <strong>8 hari sekali</strong> dan Paman setiap <strong>12 hari sekali</strong>. Jika hari ini adalah hari <strong>Senin</strong> mereka berenang bersama, hari apakah mereka akan berenang bersama lagi?",
+                options: [
+                    { text: "Hari Rabu", isCorrect: false, rationale: "Senin + 2 hari = Rabu." },
+                    { text: "Hari Jumat", isCorrect: false, rationale: "Senin + 4 hari = Jumat." },
+                    { text: "Hari Kamis", isCorrect: true, rationale: "KPK(8, 12) = 24 hari. 24 &divide; 7 = 3 sisa 3 hari. Senin + 3 hari = Hari Kamis." },
+                    { text: "Hari Selasa", isCorrect: false, rationale: "Senin + 1 hari = Selasa." }
+                ]
+            },
+            {
+                id: 26,
+                category: "Soal Cerita KPK",
+                question: "Roni membeli pakan kelinci setiap <strong>10 hari sekali</strong> dan pakan burung setiap <strong>15 hari sekali</strong>. Jika pada tanggal <strong>10 Juni</strong> ia membeli kedua pakan bersamaan, pada tanggal berapa ia membeli bersamaan lagi? (Catatan: Bulan Juni terdiri atas 30 hari)",
+                options: [
+                    { text: "25 Juni", isCorrect: false, rationale: "25 Juni hanya 15 hari setelah 10 Juni." },
+                    { text: "5 Juli", isCorrect: false, rationale: "Perhitungannya: 10 + 30 = 40 Juni. 40 - 30 (hari Juni) = 10 Juli." },
+                    { text: "15 Juli", isCorrect: false, rationale: "15 Juli terlalu lama." },
+                    { text: "10 Juli", isCorrect: true, rationale: "KPK dari 10 dan 15 adalah 30 hari. Maka 10 Juni + 30 hari = 10 Juli." }
+                ]
+            },
+            {
+                id: 27,
+                category: "Soal Cerita KPK",
+                question: "Dua lonceng sekolah berbunyi bersamaan pada <strong>pukul 06.30</strong>. Lonceng I berbunyi setiap <strong>12 menit</strong>, sedangkan Lonceng II berbunyi setiap <strong>15 menit</strong>. Pukul berapakah kedua lonceng akan berbunyi bersama lagi?",
+                options: [
+                    { text: "Pukul 07.30", isCorrect: true, rationale: "KPK(12, 15) = 60 menit (1 jam). Pukul 06.30 + 1 jam = Pukul 07.30." },
+                    { text: "Pukul 07.00", isCorrect: false, rationale: "07.00 hanya berjarak 30 menit." },
+                    { text: "Pukul 07.15", isCorrect: false, rationale: "07.15 hanya berjarak 45 menit." },
+                    { text: "Pukul 08.00", isCorrect: false, rationale: "08.00 berjarak 90 menit." }
+                ]
+            },
+            {
+                id: 28,
+                category: "Soal Cerita KPK",
+                question: "Regu piket Kelas 5A bertugas setiap <strong>4 hari sekali</strong> dan Kelas 5B setiap <strong>5 hari sekali</strong>. Jika pada tanggal <strong>2 Agustus</strong> mereka piket bersama, tanggal berapakah mereka akan piket bersama lagi?",
+                options: [
+                    { text: "11 Agustus", isCorrect: false, rationale: "11 Agustus diperoleh dari 2 + 4 + 5." },
+                    { text: "22 Agustus", isCorrect: true, rationale: "KPK dari 4 dan 5 adalah 20 hari. Tanggal 2 Agustus + 20 hari = 22 Agustus." },
+                    { text: "20 Agustus", isCorrect: false, rationale: "KPK-nya adalah 20 hari, ditambah tanggal awal 2 Agustus menjadi 22 Agustus." },
+                    { text: "25 Agustus", isCorrect: false, rationale: "25 Agustus adalah 23 hari setelahnya." }
+                ]
+            },
+            {
+                id: 29,
+                category: "Soal Cerita KPK",
+                question: "Tiga buah mainan bergerak melingkar. Mainan A berputar setiap <strong>6 detik</strong>, Mainan B setiap <strong>9 detik</strong>, dan Mainan C setiap <strong>12 detik</strong>. Setiap berapa detik sekali ketiga mainan berputar bersamaan?",
+                options: [
+                    { text: "72 detik", isCorrect: false, rationale: "72 adalah kelipatan bersama, tetapi 36 adalah yang terkecil." },
+                    { text: "27 detik", isCorrect: false, rationale: "27 bukan kelipatan dari 6 maupun 12." },
+                    { text: "36 detik", isCorrect: true, rationale: "6 = 2 &times; 3, 9 = 3<sup>2</sup>, 12 = 2<sup>2</sup> &times; 3. KPK = 2<sup>2</sup> &times; 3<sup>2</sup> = 4 &times; 9 = 36 detik." },
+                    { text: "18 detik", isCorrect: false, rationale: "18 bukan kelipatan dari 12." }
+                ]
+            },
+            {
+                id: 30,
+                category: "Soal Cerita KPK",
+                question: "Dika, Fani, dan Gina berolahraga di tempat yang sama. Dika berolahraga setiap <strong>4 hari sekali</strong>, Fani setiap <strong>6 hari sekali</strong>, dan Gina setiap <strong>8 hari sekali</strong>. Berapa hari sekali mereka bertiga akan berolahraga bersama-sama?",
+                options: [
+                    { text: "48 hari sekali", isCorrect: false, rationale: "48 adalah kelipatan persekutuan, namun 24 adalah yang TERKECIL." },
+                    { text: "18 hari sekali", isCorrect: false, rationale: "18 bukan kelipatan dari 4 maupun 8." },
+                    { text: "12 hari sekali", isCorrect: false, rationale: "12 bukan kelipatan dari 8." },
+                    { text: "24 hari sekali", isCorrect: true, rationale: "KPK dari 4, 6, dan 8 adalah 24 hari (4 = 2<sup>2</sup>, 6 = 2 &times; 3, 8 = 2<sup>3</sup>. KPK = 2<sup>3</sup> &times; 3 = 24)." }
+                ]
+            }
+        ];
+
+        /* ----------------------------------------------------
+           2. STATE MANAGEMENT & LOCAL STORAGE
+        ---------------------------------------------------- */
+        const STORAGE_KEY = "kpk_quiz_class5_state_v2";
+        
+        let currentState = {
+            currentIndex: 0,
+            answers: {}, // { questionId: { selectedIndex: number, isCorrect: boolean } }
+            navFilter: 'all' // 'all', 'done', 'undone'
+        };
+
+        // Load saved state from LocalStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed.currentIndex === 'number' && parsed.answers) {
+                        currentState.currentIndex = parsed.currentIndex;
+                        currentState.answers = parsed.answers;
+                    }
+                }
+            } catch (e) {
+                console.error("Gagal memuat state lokal:", e);
+            }
+        }
+
+        // Save current state to LocalStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    currentIndex: currentState.currentIndex,
+                    answers: currentState.answers
+                }));
+            } catch (e) {
+                console.error("Gagal menyimpan state lokal:", e);
+            }
+        }
+
+        /* ----------------------------------------------------
+           3. UI RENDERING FUNCTIONS
+        ---------------------------------------------------- */
+        function initQuiz() {
+            loadState();
+            renderQuestion();
+            renderNavGrid();
+            updateHeaderStats();
+        }
+
+        function renderQuestion() {
+            const q = quizQuestions[currentState.currentIndex];
+            const answerState = currentState.answers[q.id];
+
+            // Update Badges & Question Text
+            document.getElementById('q-number-badge').innerText = `Soal ${q.id} dari 30`;
+            document.getElementById('q-category-badge').innerText = q.category;
+            document.getElementById('q-text').innerHTML = q.question;
+
+            const statusBadge = document.getElementById('q-status-badge');
+            if (answerState) {
+                if (answerState.isCorrect) {
+                    statusBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200";
+                    statusBadge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Benar`;
+                } else {
+                    statusBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-xl bg-rose-100 text-rose-800 border border-rose-200";
+                    statusBadge.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Salah`;
+                }
+            } else {
+                statusBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-xl bg-slate-100 text-slate-500 border border-slate-200";
+                statusBadge.innerText = "Belum Dijawab";
+            }
+
+            // Render Options
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const optionLabels = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                
+                let btnClasses = "w-full p-4 rounded-2xl border text-left text-xs sm:text-sm font-semibold transition-all flex items-start gap-3 relative ";
+
+                if (answerState) {
+                    // Option already selected state
+                    if (opt.isCorrect) {
+                        btnClasses += "bg-emerald-50 border-2 border-emerald-500 text-emerald-900 shadow-sm";
+                    } else if (answerState.selectedIndex === idx && !opt.isCorrect) {
+                        btnClasses += "bg-rose-50 border-2 border-rose-500 text-rose-900 shadow-sm";
+                    } else {
+                        btnClasses += "bg-white border-slate-200 text-slate-400 opacity-60";
+                    }
+                    btn.disabled = true;
+                } else {
+                    // Default interactive state
+                    btnClasses += "bg-white border-slate-200 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/50 hover:text-indigo-900 shadow-xs";
+                    btn.onclick = () => selectOption(idx);
+                }
+
+                btn.className = btnClasses;
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 ${
+                        answerState 
+                            ? (opt.isCorrect ? 'bg-emerald-500 text-white' : (answerState.selectedIndex === idx ? 'bg-rose-500 text-white' : 'bg-slate-200 text-slate-500'))
+                            : 'bg-slate-100 text-slate-600 border border-slate-200'
+                    }">${optionLabels[idx]}</span>
+                    <span class="mt-0.5 flex-grow">${opt.text}</span>
+                    ${answerState && opt.isCorrect ? '<i class="fa-solid fa-circle-check text-emerald-600 text-lg ml-auto self-center"></i>' : ''}
+                    ${answerState && answerState.selectedIndex === idx && !opt.isCorrect ? '<i class="fa-solid fa-circle-xmark text-rose-600 text-lg ml-auto self-center"></i>' : ''}
+                `;
+
+                container.appendChild(btn);
+            });
+
+            // Render Explanation Box if answered
+            const expBox = document.getElementById('explanation-box');
+            const expTitle = document.getElementById('explanation-title');
+            const expText = document.getElementById('explanation-text');
+
+            if (answerState) {
+                const selectedOpt = q.options[answerState.selectedIndex];
+                expBox.classList.remove('hidden');
+
+                if (answerState.isCorrect) {
+                    expBox.className = "mt-6 p-4 rounded-2xl border bg-emerald-50 border-emerald-200 text-xs sm:text-sm leading-relaxed";
+                    expTitle.className = "font-bold mb-1 text-emerald-900 flex items-center gap-2";
+                    expTitle.innerHTML = `<i class="fa-solid fa-lightbulb text-emerald-600 text-base"></i> Jawabanmu Tepat Sekali!`;
+                    expText.innerHTML = selectedOpt.rationale;
+                } else {
+                    expBox.className = "mt-6 p-4 rounded-2xl border bg-rose-50 border-rose-200 text-xs sm:text-sm leading-relaxed";
+                    expTitle.className = "font-bold mb-1 text-rose-900 flex items-center gap-2";
+                    expTitle.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-600 text-base"></i> Jawaban Kurang Tepat`;
+                    expText.innerHTML = `${selectedOpt.rationale} <br><br><strong class="text-rose-950">Pembahasan Jawaban Benar:</strong> ${q.options.find(o => o.isCorrect).rationale}`;
+                }
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            // Update Navigation Prev/Next Buttons
+            document.getElementById('btn-prev').disabled = (currentState.currentIndex === 0);
+            
+            const btnNext = document.getElementById('btn-next');
+            const btnFinish = document.getElementById('btn-finish');
+
+            if (currentState.currentIndex === quizQuestions.length - 1) {
+                btnNext.classList.add('hidden');
+                btnFinish.classList.remove('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnFinish.classList.add('hidden');
+            }
+
+            renderNavGrid();
+        }
+
+        function selectOption(index) {
+            const q = quizQuestions[currentState.currentIndex];
+            const isCorrect = q.options[index].isCorrect;
+
+            currentState.answers[q.id] = {
+                selectedIndex: index,
+                isCorrect: isCorrect
+            };
+
+            saveState();
+            renderQuestion();
+            updateHeaderStats();
+
+            // Trigger confetti if correct
+            if (isCorrect) {
+                confetti({
+                    particleCount: 25,
+                    spread: 50,
+                    origin: { y: 0.7 }
+                });
+            }
+        }
+
+        function navigateQuestion(direction) {
+            const newIndex = currentState.currentIndex + direction;
+            if (newIndex >= 0 && newIndex < quizQuestions.length) {
+                currentState.currentIndex = newIndex;
+                saveState();
+                renderQuestion();
+            }
+        }
+
+        function jumpToQuestion(index) {
+            currentState.currentIndex = index;
+            saveState();
+            renderQuestion();
+        }
+
+        function renderNavGrid() {
+            const grid = document.getElementById('nav-grid');
+            grid.innerHTML = '';
+
+            let answeredCount = 0;
+
+            quizQuestions.forEach((q, idx) => {
+                const ans = currentState.answers[q.id];
+                const isCurrent = (idx === currentState.currentIndex);
+
+                if (ans) answeredCount++;
+
+                // Apply filter
+                if (currentState.navFilter === 'done' && !ans) return;
+                if (currentState.navFilter === 'undone' && ans) return;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                let btnClasses = "h-9 w-full rounded-xl font-bold text-xs flex items-center justify-center transition-all border relative ";
+
+                if (isCurrent) {
+                    btnClasses += "ring-2 ring-indigo-600 ring-offset-1 z-10 font-black ";
+                }
+
+                if (ans) {
+                    if (ans.isCorrect) {
+                        btnClasses += "bg-emerald-500 border-emerald-600 text-white shadow-xs";
+                    } else {
+                        btnClasses += "bg-rose-500 border-rose-600 text-white shadow-xs";
+                    }
+                } else {
+                    btnClasses += "bg-white border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300";
+                }
+
+                btn.className = btnClasses;
+                btn.innerText = q.id;
+                btn.onclick = () => jumpToQuestion(idx);
+
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('nav-answered-count').innerText = `${answeredCount} / ${quizQuestions.length} Selesai`;
+        }
+
+        function setNavFilter(filter) {
+            currentState.navFilter = filter;
+            
+            document.getElementById('filter-all').className = filter === 'all' ? 'py-1 rounded-lg bg-white text-slate-800 shadow-xs font-bold' : 'py-1 rounded-lg text-slate-500 hover:text-slate-800';
+            document.getElementById('filter-done').className = filter === 'done' ? 'py-1 rounded-lg bg-white text-slate-800 shadow-xs font-bold' : 'py-1 rounded-lg text-slate-500 hover:text-slate-800';
+            document.getElementById('filter-undone').className = filter === 'undone' ? 'py-1 rounded-lg bg-white text-slate-800 shadow-xs font-bold' : 'py-1 rounded-lg text-slate-500 hover:text-slate-800';
+
+            renderNavGrid();
+        }
+
+        function updateHeaderStats() {
+            const answeredIds = Object.keys(currentState.answers);
+            const answeredCount = answeredIds.length;
+
+            let correctCount = 0;
+            answeredIds.forEach(id => {
+                if (currentState.answers[id].isCorrect) correctCount++;
+            });
+
+            // Score out of 100
+            const score = Math.round((correctCount / quizQuestions.length) * 100);
+
+            document.getElementById('header-score').innerText = `${score} / 100`;
+            document.getElementById('header-progress-text').innerText = `${answeredCount}/${quizQuestions.length}`;
+            
+            const progressPct = (answeredCount / quizQuestions.length) * 100;
+            document.getElementById('header-progress-bar').style.width = `${progressPct}%`;
+        }
+
+        /* ----------------------------------------------------
+           4. MODAL & RESET HANDLERS
+        ---------------------------------------------------- */
+        function showFinalResults() {
+            const answeredIds = Object.keys(currentState.answers);
+            const answeredCount = answeredIds.length;
+
+            let correctCount = 0;
+            answeredIds.forEach(id => {
+                if (currentState.answers[id].isCorrect) correctCount++;
+            });
+            const wrongCount = answeredCount - correctCount;
+            const finalScore = Math.round((correctCount / quizQuestions.length) * 100);
+
+            document.getElementById('modal-final-score').innerText = finalScore;
+            document.getElementById('modal-score-sub').innerText = `${correctCount} dari 30 Soal Dijawab Benar`;
+            document.getElementById('modal-answered-count').innerText = `${answeredCount} / 30`;
+            document.getElementById('modal-correct-count').innerText = correctCount;
+            document.getElementById('modal-wrong-count').innerText = wrongCount;
+
+            document.getElementById('results-modal').classList.remove('hidden');
+
+            if (finalScore >= 70) {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.5 } });
+            }
+        }
+
+        function closeResultsModal() {
+            document.getElementById('results-modal').classList.add('hidden');
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function executeResetQuiz() {
+            localStorage.removeItem(STORAGE_KEY);
+            currentState = {
+                currentIndex: 0,
+                answers: {},
+                navFilter: 'all'
+            };
+            closeResetModal();
+            closeResultsModal();
+            initQuiz();
+        }
+
+        // Initialize App on Load
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
